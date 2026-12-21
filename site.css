@@ -169,6 +169,13 @@ main > section { padding: 76px 0 0; }
   .download { padding: 24px; gap: 24px; }
 }
 
+/* the link back to the hub, above the header on every page */
+.hubbar { border-bottom: 1px solid var(--border); font-size: 0.875rem; line-height: 20px; }
+.hubbar a { display: inline-block; padding: 10px 0; color: var(--muted); text-decoration: none; }
+.hubbar a:hover { color: var(--fg); text-decoration: underline; }
+@media print { .hubbar { display: none; } }
+.tape + .hubbar { padding-top: 6px; }
+
 /* PRISM: code, diagrams, films */
 .code, .diagram, .film, .pair { margin: 16px 0 22px; }
 .code figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 7px 14px; color: var(--muted); font-size: 0.82rem; background: var(--card-hi); border: 1px solid var(--border); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; }
