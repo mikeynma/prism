@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How it's done, with the code - PRISM</title>
+<meta name="description" content="Each of PRISM's tricks: what we wanted, why the obvious way fails, what we did, and the demo's own code. And a codekit: ten files of routines to use in your own demos, free, with small programs that show them working.">
+<meta property="og:title" content="How it's done, with the code - PRISM">
+<meta property="og:description" content="Each of PRISM's tricks: what we wanted, why the obvious way fails, what we did, and the demo's own code. And a codekit: ten files of routines to use in your own demos, free, with small programs that show them working.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mikeynma.github.io/prism/demos/how/">
+<meta property="og:image" content="https://mikeynma.github.io/prism/shots/how/kit-plasma.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="704">
+<meta property="og:image:height" content="576">
+<meta property="og:image:alt" content="A full-screen plasma in mixed colours, the border striped to match">
+<link rel="canonical" href="https://mikeynma.github.io/prism/demos/how/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mikeynma.github.io/prism/shots/how/kit-plasma.png">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../favicon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="preload" href="../../fonts/geist-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../site.css">
+</head>
+<body>
+<div class="tape" aria-hidden="true"></div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../" aria-label="PRISM, the front page"><img src="../../icon.png" width="32" height="32" alt=""><span>PRISM</span></a>
+    <nav aria-label="Sections"><a href="#how">How it works</a><a href="#screens">Screens</a><a href="#download">Download</a><a href="../../#demos">PRISM</a></nav>
+  </div>
+</header>
+
+<main>
+<section class="hero wrap">
+  <div class="hero-text">
+    <p class="badges"><span class="badge m128K">128K</span><span class="date">21 December 2026</span></p>
+    <h1 class="title">How it's done, with the code</h1>
+    <p class="lead">Each of PRISM's tricks: what we wanted, why the obvious way fails, what we did, and the demo's own code. And a codekit: ten files of routines to use in your own demos, free, with small programs that show them working.</p>
+    <p>The code here is cut from the demo's source each time this page is made, so it's the code that runs. The times are measured in our emulator, in T-states: 3.5469 million a second, 70,908 a frame, 228 a line.</p>
+<nav class="toc" aria-label="The tricks"><ol><li><a href="#find">Find the beam, on any emulator</a></li><li><a href="#rainbow">A colour on every pixel line</a></li><li><a href="#scroll">A scroller that sways by the pixel</a></li><li><a href="#bars">Copper bars with no time to draw them</a></li><li><a href="#plasma">46 colours, and the flicker woven away</a></li><li><a href="#solid">A filled solid under a rainbow</a></li><li><a href="#roll">All 192 lines, a pixel a frame</a></li><li><a href="#join">Four parts and one unbroken tune</a></li><li><a href="#traps">The traps</a></li><li><a href="#kit">The codekit</a></li></ol></nav>
+    <div class="actions"><a class="btn" href="../../files/prism-codekit.zip" download>Download the codekit .zip <small>32 KB</small></a></div>
+  </div>
+  <figure class="hero-shot">
+    <a class="shot" href="../../shots/how/kit-plasma.png" data-caption="plasma_test: the plasma, in one of PRISM's rings of colours."><img src="../../shots/how/kit-plasma.png" width="704" height="576" alt="A full-screen plasma in mixed colours, the border striped to match"></a>
+    <figcaption>plasma_test: the plasma, in one of PRISM's rings of colours.</figcaption>
+  </figure>
+</section>
+
+<section id="how" class="wrap">
+  <p class="eyebrow">For coders</p>
+  <div class="tech">
+    <div class="tech-text">
+      <h2 id="find">Find the beam, on any emulator</h2>
+      <p class="step"><span>Wanted</span> Everything below changes the screen while the beam is drawing it, to within a few T. It has to know where the beam is.</p>
+<p class="step"><span>The obvious way</span> Count from the interrupt. On a 128K the first pixel is 14,364 T later. But emulators don't agree: ZX Spin draws about 30 T sooner than others, and every colour lands on the wrong line.</p>
+<p class="step"><span>What we did</span> Ask the ULA. A port that nothing answers, such as <code>$10FF</code>, reads whatever byte the ULA is fetching from the screen at that moment. So at the start we fill the screen so that each byte says which column it's in, and read the port sixteen times, each a line <b>and one T</b> after the last. The ULA works in a cycle of 8 T, so between them the reads meet all of it, and the first to catch a pixel byte says where the beam is, to the T.</p>
+<figure class="code"><figcaption><code>sync.asm</code> <span>beamFind: the sixteen reads</span> <small>6 lines</small></figcaption><pre tabindex="0"><code>        ld bc,SYNC_N*256+$FF    <span class="c">; port $10FF down to $01FF: nothing answers, and none contended</span>
+<span class="l">.s:</span>     in a,(c)
+        ld (hl),a
+        inc hl
+        DELAY LINET+1-38        <span class="c">; a line and one T a read</span>
+        djnz .s</code></pre></figure>
+<p>The difference from the standard machine is then written, as real instructions that long, into the wait every frame starts with. After that, all the timed code can be written as if there were only one machine.</p>
+<p class="kit"><span>In the codekit</span> <a href="../../files/kit/beam.asm" download><code>beam.asm</code></a>: <code>beam_find</code> once, then <code>beam_sync</code> after each <code>HALT</code>. Finds beams from 47 T early to 60 late.</p>
+      <h2 id="rainbow">A colour on every pixel line</h2>
+      <figure class="film"><video src="../../videos/part-scroller.mp4" poster="../../shots/how/part-scroller.png" width="704" height="576" muted loop playsinline controls preload="none" aria-label="Part 1, the scroller"></video><figcaption>Part 1, the scroller.</figcaption></figure>
+<p class="step"><span>Wanted</span> A different colour on each pixel line, as wide as possible, 72 lines of it.</p>
+<p class="step"><span>The obvious way</span> The ULA reads a cell's colour again for each of its eight lines, so change it between two lines. But there are only 228 T a line. <code>LDI</code> takes 16 T a byte, more when the ULA holds it up: 14 cells at the most.</p>
+<p class="step"><span>What we did</span> <code>PUSH HL</code> writes two cells in 11 T, or 16 while the ULA is drawing. Twelve of them, with everything else a line needs, just fit: 24 cells. They can't all be written while the beam is out of the way, so they're split. The left half is written behind the beam as it moves off it, and the right half ahead of the beam as it comes round again.</p>
+<figure class="diagram"><svg viewBox="0 0 700 300" role="img" aria-label="One line of the race. Time runs across, the screen's columns down. The beam crosses as a diagonal for the line above and again for this line. The writes to columns 4 to 15 come just after the first diagonal, those to columns 16 to 27 just before the second, and the border is written between them.">
+<rect x="290.15999999999997" y="26" width="172" height="224" class="d-blank"/>
+<line x1="70" y1="26" x2="290.15999999999997" y2="250" class="d-beam"/><line x1="462.15999999999997" y1="26" x2="682.3199999999999" y2="250" class="d-beam"/><rect x="239.0" y="131" width="6" height="6" class="d-write"/><rect x="251.0" y="124" width="6" height="6" class="d-write"/><rect x="264.8" y="117" width="6" height="6" class="d-write"/><rect x="278.6" y="110" width="6" height="6" class="d-write"/><rect x="292.3" y="103" width="6" height="6" class="d-write"/><rect x="297.5" y="96" width="6" height="6" class="d-write"/><rect x="311.2" y="89" width="6" height="6" class="d-write"/><rect x="316.4" y="82" width="6" height="6" class="d-write"/><rect x="330.2" y="75" width="6" height="6" class="d-write"/><rect x="335.3" y="68" width="6" height="6" class="d-write"/><rect x="349.1" y="61" width="6" height="6" class="d-write"/><rect x="354.2" y="54" width="6" height="6" class="d-write"/><rect x="405.8" y="215" width="6" height="6" class="d-write"/><rect x="411.0" y="208" width="6" height="6" class="d-write"/><rect x="424.8" y="201" width="6" height="6" class="d-write"/><rect x="429.9" y="194" width="6" height="6" class="d-write"/><rect x="443.7" y="187" width="6" height="6" class="d-write"/><rect x="448.8" y="180" width="6" height="6" class="d-write"/><rect x="464.3" y="173" width="6" height="6" class="d-write"/><rect x="478.1" y="166" width="6" height="6" class="d-write"/><rect x="491.8" y="159" width="6" height="6" class="d-write"/><rect x="505.6" y="152" width="6" height="6" class="d-write"/><rect x="519.4" y="145" width="6" height="6" class="d-write"/><rect x="533.1" y="138" width="6" height="6" class="d-write"/>
+<line x1="377.88" y1="26" x2="377.88" y2="250" class="d-out"/>
+<text x="70" y="16">the line above</text><text x="294.15999999999997" y="16">the blank and borders</text><text x="468.15999999999997" y="16">this line</text>
+<text x="60" y="60" text-anchor="end">col 4</text><text x="60" y="221" text-anchor="end">col 27</text>
+<text x="80.32" y="229">12 cells behind the beam</text><text x="475.92" y="229">12 ahead of it</text>
+<text x="70" y="270">0</text><text x="462.15999999999997" y="270" text-anchor="middle">228 T</text><text x="682.3199999999999" y="270" text-anchor="end">356 T</text>
+<g transform="translate(150 292)"><line x1="0" y1="-4" x2="22" y2="-4" class="d-beam"/><text x="28">the beam</text><rect x="122" y="-8" width="7" height="7" class="d-write"/><text x="135">a cell's colour written</text><line x1="312" y1="-11" x2="312" y2="2" class="d-out"/><text x="320">the border's</text></g>
+</svg><figcaption>One line of the rainbow, measured in our emulator. Every cell is written after the beam has read it for the line above and before it reads it for this one.</figcaption></figure>
+<figure class="code"><figcaption><code>prism_race.asm</code> <span>one line, exactly 228 T</span> <small>17 lines</small></figcaption><pre tabindex="0"><code><span class="l">rc0:</span> ld hl,0
+ ld sp,$5910
+ push hl
+ push hl
+ push hl
+ push hl
+ push hl
+ push hl
+ out (c),h
+ ld sp,$591C
+ push hl
+ push hl
+ push hl
+ push hl
+ push hl
+ push hl
+ DELAY 29</code></pre></figure>
+<p>The colour in <code>LD HL</code> is written in beforehand, once a line. The border's <code>OUT</code> goes between the halves, while the beam is off the edge of the picture. 32 columns would take about 260 T, which is why the window has pillars at its sides.</p>
+<p class="kit"><span>In the codekit</span> <a href="../../files/kit/rainbow.asm" download><code>rainbow.asm</code></a>, <a href="../../files/kit/delay.asm" download><code>delay.asm</code></a>: the same race as a few macros: say which line it starts on and how many.</p>
+      <h2 id="scroll">A scroller that sways by the pixel</h2>
+      <p class="step"><span>Wanted</span> Letters 32 pixels wide, scrolling a pixel a frame, with every line pushed left or right by its own wave, and stretching as they go.</p>
+<p class="step"><span>The obvious way</span> Shift the letters. Rotating 24 bytes on 72 lines is over 25,000 T for a single pixel, and every line needs a different shift.</p>
+<p class="step"><span>What we did</span> Shift nothing. Bank 4 holds the text on its way past, 256 pixels of it, in <b>eight copies</b>, each a pixel further along. A line that should start at pixel <i>u</i> is taken from copy <code>u &amp; 7</code>, byte <code>u &gt;&gt; 3</code>. So sway, scroll and stretch are only a choice of address, made once a line, and written into the copying code.</p>
+<figure class="code"><figcaption><code>prism_calc.asm</code> <span>choosing one line's pixels</span> <small>31 lines</small></figcaption><pre tabindex="0"><code><span class="l">calcBand:</span>
+ ld a,c
+ ld l,a
+<span class="l">sw0:</span> ld h,SW1/256
+ ld a,(hl)
+ add a,b
+ ld (UB+0),a
+ ld l,a
+ ld h,OFSL/256
+ ld e,(hl)
+ inc h
+ ld d,(hl)
+ exx
+ ld a,h
+ add hl,de
+ exx
+ ld (RB+0),a
+ cp 28
+ jr nc,bkb0
+ add a,d
+ ld d,a
+ jr ptb0
+<span class="l">bkb0:</span> ld d,BLANK/256
+<span class="l">ptb0:</span> ld (cp0+1),de
+ ld hl,12
+ add hl,de
+ ld (cpB0+1),hl
+ ld a,c
+ add a,5
+ ld c,a
+ ld l,a</code></pre></figure>
+<p>Each copy holds its 32 bytes twice over, so a line can start anywhere and still find 24 in a row. As the text moves, one new column is needed every eight frames, in eight copies: one copy a frame. Then the 72 lines are moved to the screen by the stack, 1,728 bytes, at about 14 T each.</p>
+      <h2 id="bars">Copper bars with no time to draw them</h2>
+      <p class="step"><span>Wanted</span> A border colour on each of 48 lines above the picture, in the same frame.</p>
+<p class="step"><span>The obvious way</span> A loop: send a colour, wait 228 T, 48 times. But that's 11,000 T of waiting, and those are exactly the T-states the copy above needs.</p>
+<p class="step"><span>What we did</span> Put them inside the copy. That code never branches, so the build knows when each of its instructions starts. It walks through adding up T-states, and each time a line has gone by it drops in the next <code>OUT</code>.</p>
+<figure class="code"><figcaption><code>prism_copy.asm</code> <span>moving half a line, with a bar's OUT part way through</span> <small>18 lines</small></figcaption><pre tabindex="0"><code><span class="l">cp1:</span> ld sp,BLANK
+ pop bc
+ pop de
+ ld a,(BARBUF+0)
+ out ($FE),a            <span class="c">; frame line 15</span>
+ pop hl
+ exx
+ pop bc
+ pop de
+ pop hl
+ ld sp,$4910
+ push hl
+ push de
+ push bc
+ exx
+ push hl
+ push de
+ push bc</code></pre></figure>
+<p>Which bar is in front is settled long before: 64 pictures of the bars, already overlapped, are in a table.</p>
+<p class="kit"><span>In the codekit</span> <a href="../../files/kit/copperbars.asm" download><code>copperbars.asm</code></a>: the plain loop, to start with, and the drawing of the bars. Its test puts it in a frame with the rainbow.</p>
+      <h2 id="plasma">46 colours, and the flicker woven away</h2>
+      <figure class="film"><video src="../../videos/part-plasma.mp4" poster="../../shots/how/part-plasma.png" width="704" height="576" muted loop playsinline controls preload="none" aria-label="Part 2, the plasma, each frame mixed with the one before as the eye does"></video><figcaption>Part 2, the plasma, each frame mixed with the one before as the eye does.</figcaption></figure>
+<p class="step"><span>Wanted</span> A plasma over the whole screen, in small blocks, in more colours than the Spectrum has.</p>
+<p class="step"><span>The obvious way</span> Gigascreen: show two screens in turn, 50 times a second, and the eye mixes them. Red and yellow make orange. But the whole screen gets brighter and darker together, and it flickers.</p>
+<p class="step"><span>What we did</span> <b>Weave them.</b> In any one frame half the blocks show their first colour and half their second, like a chessboard, and in the next frame they change over. Each block still mixes, but beside every one getting darker is one getting brighter.</p>
+<figure class="pair"><img src="../../shots/how/plasma-one-frame.png" width="704" height="576" loading="lazy" alt="One frame of the plasma: a fine chequered weave of the Spectrum's own colours"><img src="../../shots/how/part-plasma.png" width="704" height="576" loading="lazy" alt="The same plasma with two frames mixed: smooth blends of orange, pink and pale blue"><figcaption>One frame as the Spectrum shows it, and two mixed as you see them.</figcaption></figure>
+<p>The blocks are four pixels square, though the Spectrum's colours come in cells of eight. Across: every byte of the screen is <code>%11110000</code>, so a cell's ink is one block and its paper the next. Down: the 128K has two screens, and every four lines the code changes which one is shown.</p>
+<p class="step"><span>Fast enough</span> That's 3,072 blocks every frame. The picture is <code>ring[F[x + s] + o]</code>: one long wave <code>F</code>, slid along by a different amount on each row, and each row turned round a ring of 32 mixed colours. A byte of <code>F</code> stands for two blocks, and a table for each <code>o</code> turns it straight into a cell's colour. While the beam draws one row, the code changes the screen, colours the border and looks up a row for the next frame, in 912 T exactly.</p>
+<figure class="code"><figcaption><code>plasma_race.asm</code> <span>the start of a row</span> <small>25 lines</small></figcaption><pre tabindex="0"><code><span class="l">ro0:</span> ld h,$C0
+<span class="l">rs0:</span> ld sp,FBUF
+ pop de
+ ld l,e
+<span class="l">rp0:</span> ld a,$10
+ ld bc,$7FFD
+ out (c),a
+ ld e,(hl)
+ ld a,e
+<span class="l">rb0:</span> and 0
+ out ($FE),a
+ ld l,d
+ ld d,(hl)
+ ld (bq0_0+1),de
+ pop bc
+ ld l,c
+ ld e,(hl)
+ ld l,b
+ ld d,(hl)
+ ld (bq0_1+1),de
+ pop bc
+ ld l,c
+ ld e,(hl)
+ ld l,b
+ ld d,(hl)</code></pre></figure>
+<p>Where do the answers go? Into the operands of the code that will write them: <code>LD DE,nn</code> and <code>PUSH DE</code>, 384 times for each screen. That's 21 T for two cells, about as fast as a Spectrum can fill memory with bytes that are all different.</p>
+<p class="kit"><span>In the codekit</span> <a href="../../files/kit/woven.asm" download><code>woven.asm</code></a>, <a href="../../files/kit/plasma.asm" download><code>plasma.asm</code></a>: the first is a canvas, with a routine to plot a block in any of the 64 pairs. The second is the plasma: give it a ring of 32 colours.</p>
+      <h2 id="solid">A filled solid under a rainbow</h2>
+      <figure class="film"><video src="../../videos/part-solid.mp4" poster="../../shots/how/part-solid.png" width="704" height="576" muted loop playsinline controls preload="none" aria-label="Part 3, the solid"></video><figcaption>Part 3, the solid.</figcaption></figure>
+<p class="step"><span>Wanted</span> A solid with filled, shaded faces, turning in perspective, and the colour race still running at 50 frames a second over it.</p>
+<p class="step"><span>The obvious way</span> Draw it between two races. But a picture takes 38,500 T on average and the race wants 25,500 of every frame, at its own moment, wherever the drawing has got to.</p>
+<p class="step"><span>What we did</span> The interrupt does whatever must be on time: the race, the music, showing the picture that's ready. The drawing is the main program, and is simply stopped and started. Two frames make a picture, on the screen that isn't being shown.</p>
+<p>What it draws is mostly known already. A solid turning has the same faces in view for many pictures in a row, so for each of 256 pictures the corners, the faces and their shades are worked out in advance. The first few are made while the last part is wiped away. The rest are made by <b>a second thread</b>, in the time each picture leaves over:</p>
+<figure class="code"><figcaption><code>solid.asm</code> <span>the drawing done, over to the other thread</span> <small>12 lines</small></figcaption><pre tabindex="0"><code><span class="l">toBg:</span>   ld (fgSP),sp
+        ld a,(kBank)
+        and $F8
+        ld b,a
+        ld a,(bgBank)
+        and 7
+        or b
+        call kPage
+        ld sp,(bgSP)
+        ld a,1
+        ld (drawn),a            <span class="c">; from here on frame A may take over</span>
+        jp back</code></pre></figure>
+<p>Then a picture is a walk down it in bands, the lines between one corner's height and the next. All the lines of a band cross the same edges in the same order, so there are no decisions left to make on a line: only bytes to fill between one edge and the next, in one of seven dithers for how much light a face gets.</p>
+<p>Two threads and an interrupt all want port <code>$7FFD</code>, and it can't be read back. So the thread keeps a note of what it sent and checks it afterwards: if an interrupt came between, it sends it again.</p>
+<figure class="code"><figcaption><code>solid.asm</code> <span>paging, safe from the interrupt</span> <small>14 lines</small></figcaption><pre tabindex="0"><code><span class="l">bgPage:</span> ld hl,kBank
+        res 0,(hl)
+        res 1,(hl)
+        or a
+        jr nz,.4
+        res 2,(hl)
+        jr .o
+<span class="l">.4:</span>     set 2,(hl)
+<span class="l">.o:</span>     ld bc,$7FFD
+<span class="l">.a:</span>     ld a,(hl)
+        out (c),a
+        cp (hl)
+        jr nz,.a
+        ret</code></pre></figure>
+      <h2 id="roll">All 192 lines, a pixel a frame</h2>
+      <figure class="film"><video src="../../videos/part-end.mp4" poster="../../shots/how/part-end.png" width="704" height="576" muted loop playsinline controls preload="none" aria-label="The credits"></video><figcaption>The credits.</figcaption></figure>
+<p class="step"><span>Wanted</span> Text rolling up the whole height of the screen, smoothly.</p>
+<p class="step"><span>The obvious way</span> Move everything up a line. 192 lines of 24 bytes is 4,608, and <code>LDIR</code> would take 96,000 T. A frame is 70,908.</p>
+<p class="step"><span>What we did</span> Leave the pixels where they are, <b>inside code</b>. A line is <code>LD SP</code> with where it goes, then its 24 bytes as <code>LD</code> and <code>PUSH</code>: 262 T. To move it up, change the address. The lines are a ring, so each frame the top one becomes the bottom one with new pixels, and only 24 bytes are ever moved.</p>
+<p>PRISM's own version shares its frame with two sets of copper bars, so parts of it are timed. For the codekit we wrote a simpler one. The bottom 44 lines are written in the top border, before the beam gets near them. The other 148 are written behind the beam, which is faster than the code and never gets caught.</p>
+<figure class="diagram"><svg viewBox="0 0 700 290" role="img" aria-label="A frame of the roll-up. Time runs across, screen lines down. Lines 148 to 191 are written before the beam starts the picture. Lines 0 to 147 are written from the top down, always later than the beam reaches them.">
+<rect x="70" y="24" width="600" height="201.60000000000002" class="d-blank"/>
+<line x1="191.54340836012864" y1="24" x2="561.9614147909967" y2="225.60000000000002" class="d-beam"/>
+<line x1="71.86156710103232" y1="179.4" x2="169.42460653240818" y2="225.60000000000002" class="d-write"/>
+<line x1="215.11761719411066" y1="24" x2="592.9311220172618" y2="179.4" class="d-write"/>
+<text x="60" y="32.2" text-anchor="end">line 0</text><text x="60" y="183.4" text-anchor="end">148</text><text x="60" y="224.55" text-anchor="end">191</text>
+<text x="95.38500592316805" y="171">the bottom 44</text><text x="374.62007107801657" y="59.7">the top 148, behind the beam</text>
+<text x="70" y="243.60000000000002">the interrupt</text><text x="670" y="243.60000000000002" text-anchor="end">70,908 T: the next</text>
+<g transform="translate(220 267.6)"><line x1="0" y1="-4" x2="22" y2="-4" class="d-beam"/><text x="28">the beam</text><line x1="122" y1="-4" x2="144" y2="-4" class="d-write"/><text x="150">lines written</text></g>
+</svg><figcaption>A frame of the codekit's roll-up. The two never cross, so nothing tears, and nothing in it has to be timed.</figcaption></figure>
+<figure class="code"><figcaption><code>rollup.asm</code> <span>the codekit's, a frame of it</span> <small>28 lines</small></figcaption><pre tabindex="0"><code><span class="l">ru_frame:</span>
+    ld (ru_sp + 1), sp
+    ld hl, (ru_split)               <span class="c">; the bottom lines, a step behind</span>
+    jp (hl)
+<span class="l">ru_out1:</span>
+    ld sp, (ru_sp + 1)              <span class="c">; (it was on the screen)</span>
+    ld hl, (ru_top)                 <span class="c">; the top line's slot is a line again,</span>
+    ld (hl), $31
+    ld (ru_new), hl                 <span class="c">; and will be the bottom one's</span>
+    call ru_step                    <span class="c">; every line up one</span>
+    ld hl, (ru_split)               <span class="c">; the way out: where the bottom lines start</span>
+    ld de, ru_out2
+    call ru_jump
+    ld hl, (ru_top)                 <span class="c">; the top lines, behind the beam</span>
+    jp (hl)
+<span class="l">ru_out2:</span>
+<span class="l">ru_sp:</span>
+    ld sp, 0
+    ld hl, (ru_split)               <span class="c">; that slot is a line again</span>
+    ld (hl), $31
+    inc hl
+    ld de, (ru_places + (192 - RU_BELOW) * 2)
+    ld (hl), e
+    inc hl
+    ld (hl), d
+    ld hl, (ru_top)
+    ld de, ru_out1
+    <span class="c">; fall through: the way out for the next frame</span></code></pre></figure>
+<p class="kit"><span>In the codekit</span> <a href="../../files/kit/rollup.asm" download><code>rollup.asm</code></a>: give it 24 bytes a frame, whatever they are. 9,000 T are left to make them in.</p>
+      <h2 id="join">Four parts and one unbroken tune</h2>
+      <p class="step"><span>Wanted</span> One load, and no pause in the music between one part and the next.</p>
+<p class="step"><span>What we did</span> A small program, 2K at <code>$B800</code>, stays put for the whole demo. It has the interrupt, the music, the wipe and the way from one part to the next. The parts are packed in the 128K's other banks. When one is over, the interrupt wipes the screen in rainbow order and keeps the tune going, while the main program unpacks the next part and lets it get ready.</p>
+<p>The music is the simplest player there is. The tune was turned beforehand into the registers that change in each frame: two bytes to say which, then their values. 63 seconds of three channels is under 11K, and it never takes long, which matters when everything else is counting T-states.</p>
+<figure class="code"><figcaption><code>kernel.asm</code> <span>a frame of the tune</span> <small>25 lines</small></figcaption><pre tabindex="0"><code><span class="l">kMusic:</span> ld bc,$7FFD
+        ld a,(kBank)
+        and $F8
+        or 6
+        out (c),a
+        ld hl,(kMptr)
+<span class="l">.rd:</span>    ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        bit 7,d
+        jr z,.go
+        ld hl,$C000
+        jr .rd
+<span class="l">.go:</span>    xor a
+<span class="l">.reg:</span>   srl d
+        rr e
+        jr nc,.sk
+        ld bc,$FFFD
+        out (c),a
+        ld b,$C0                <span class="c">; OUTI: B goes to $BF first, then (HL) to $BFFD</span>
+        outi
+<span class="l">.sk:</span>    inc a
+        cp 14
+        jr nz,.reg</code></pre></figure>
+<p>The packer is a small one of our own. For a new demo we'd point you at <a href="https://github.com/einar-saukas/ZX0">ZX0</a>, which is well tried and packs tightly.</p>
+<p class="kit"><span>In the codekit</span> <a href="../../files/kit/wipe.asm" download><code>wipe.asm</code></a>, <a href="../../files/kit/ay_player.asm" download><code>ay_player.asm</code></a>, <a href="../../files/kit/im2.asm" download><code>im2.asm</code></a>: with a script, <code>ay_pack.py</code>, that turns a <code>.psg</code> file into a stream for the player.</p>
+      <h2 id="traps">The traps</h2>
+      <p>Small things, easy to miss, that spoil a timed frame:</p>
+<ul class="traps">
+<li><b>An interrupt lasts 36 T.</b> If interrupts are off for longer than that when it comes, it's gone, and a frame of music with it.</li>
+<li><b><code>HALT</code> wakes 0 to 3 T late</b>, depending where it was in a <code>NOP</code>. If that matters, read a byte of screen memory early in the paper: the ULA holds the read up and lets go at the same moment whichever it was.</li>
+<li><b>Keep <code>I</code> out of <code>$40</code>-<code>$7F</code></b> (and <code>$C0</code> up, with an odd bank paged in). With it there, even <code>DEC BC</code> is held up by the ULA, and timed code goes wrong for no reason you can see.</li>
+<li><b>Contended code depends on when it runs.</b> The same instructions took up to 30 T less on a machine with a later beam. Get in step first, then copy.</li>
+<li><b>Mind the stack after a run of <code>PUSH</code>es.</b> The next <code>CALL</code> writes its return address on the screen. The codekit's own checks caught us doing it.</li>
+</ul>
+      <h2 id="kit">The codekit</h2>
+      <p>The routines, rewritten to stand alone. Each is one commented file to <code>INCLUDE</code>, and says at the top why it works the way it does, what it needs and what it leaves you. Take the zip for the tests and the README, or a file at a time:</p>
+<div class="table"><table><thead><tr><th>File</th><th>What it does</th><th>Size</th></tr></thead><tbody><tr><td><a href="../../files/kit/beam.asm" download><code>beam.asm</code></a></td><td>finds this machine's beam and stays in step with it</td><td>321 bytes</td></tr><tr><td><a href="../../files/kit/rainbow.asm" download><code>rainbow.asm</code></a></td><td>a colour on every pixel line, 24 columns wide, border and all</td><td>38 bytes a line</td></tr><tr><td><a href="../../files/kit/copperbars.asm" download><code>copperbars.asm</code></a></td><td>bars in the top border, and in front of one another</td><td>184 bytes</td></tr><tr><td><a href="../../files/kit/woven.asm" download><code>woven.asm</code></a></td><td>a canvas of 64 &times; 48 blocks in 64 pairs of colours</td><td>7.2K</td></tr><tr><td><a href="../../files/kit/plasma.asm" download><code>plasma.asm</code></a></td><td>a full-screen plasma on that screen, new every frame</td><td>13.2K and bank 0</td></tr><tr><td><a href="../../files/kit/rollup.asm" download><code>rollup.asm</code></a></td><td>text rolling up all 192 lines, a pixel a frame</td><td>11.3K</td></tr><tr><td><a href="../../files/kit/wipe.asm" download><code>wipe.asm</code></a></td><td>the rainbow wipe, out and in</td><td>164 bytes</td></tr><tr><td><a href="../../files/kit/ay_player.asm" download><code>ay_player.asm</code></a></td><td>a tune in under 1,400 T a frame</td><td>69 bytes</td></tr><tr><td><a href="../../files/kit/im2.asm" download><code>im2.asm</code></a></td><td>interrupts in mode 2, so the ROM keeps out of it</td><td>39 bytes</td></tr><tr><td><a href="../../files/kit/delay.asm" download><code>delay.asm</code></a></td><td>code that takes exactly so many T-states</td><td>macros</td></tr></tbody></table></div>
+<p>The timed ones need <code>beam.asm</code>, <code>im2.asm</code> and <code>delay.asm</code>. A whole program looks like this:</p>
+<figure class="code"><figcaption><code>plasma_test.asm</code> <span>a full-screen plasma, from nothing</span> <small>20 lines</small></figcaption><pre tabindex="0"><code>    DEVICE ZXSPECTRUM128
+    ORG $8000
+<span class="l">start:</span>
+    jp main
+    INCLUDE "common.asm"
+    INCLUDE "../beam.asm"
+    INCLUDE "../plasma.asm"
+
+<span class="l">main:</span>
+    TEST_START
+    call beam_find
+    ld hl, ring
+    call pl_init
+<span class="l">.frame:</span>
+    halt
+    di
+    call beam_sync
+    call pl_frame
+    ei
+    jr .frame</code></pre></figure>
+      <h2>How it was checked</h2>
+      <p>The codekit's tests are built with sjasmplus and run in our emulator, and every frame is compared, as the beam draws it, with a model worked out separately. The timed ones are run again on twelve machines whose beams are up to 40 T early or late, and once with the correction turned off, which has to fail. The zip is then unpacked somewhere else and built again with <code>make</code>. PRISM itself has been played in ZX Spin and Retro Virtual Machine; the codekit's tests haven't been yet, and none of it on a real 128K.</p>
+    </div>
+    <aside class="card numbers">
+      <h3>The numbers</h3>
+      <dl><dt>For</dt><dd>the 128K and grey +2</dd><dt>Written in</dt><dd>Z80, for sjasmplus</dd><dt>Licence</dt><dd>MIT: free to use, even in things you sell</dd><dt>A frame</dt><dd>70,908 T</dd><dt>A line</dt><dd>228 T</dd><dt>The rainbow</dt><dd>24 cells a line</dd><dt>The plasma</dt><dd>3,072 blocks a frame</dd><dt>The credits</dt><dd>4,608 bytes a frame</dd></dl>
+    </aside>
+  </div>
+</section>
+
+<section id="screens" class="wrap">
+  <p class="eyebrow">Screens</p>
+  <h2>The codekit's tests</h2>
+  <p class="sub">Small programs that show the routines working, in our emulator. An eighth, <code>ay_player_test</code>, only plays a tune. Click a picture to see it bigger.</p>
+  <div class="gallery">
+    <a class="shot" href="../../shots/how/kit-plasma.png" data-caption="plasma_test: the plasma, in one of PRISM's rings of colours."><img src="../../shots/how/kit-plasma.png" width="704" height="576" loading="lazy" alt="A full-screen plasma in mixed colours, the border striped to match"></a>
+    <a class="shot" href="../../shots/how/kit-rainbow.png" data-caption="rainbow_test: four lines of text with a colour on every pixel line, and the border with them."><img src="../../shots/how/kit-rainbow.png" width="704" height="576" loading="lazy" alt="Four lines of text striped in rainbow colours that carry on across the border"></a>
+    <a class="shot" href="../../shots/how/kit-woven.png" data-caption="woven_test: all 64 pairs of colours, as the eye mixes them, and a rainbow running round the edge."><img src="../../shots/how/kit-woven.png" width="704" height="576" loading="lazy" alt="A chart of 8 by 8 squares of mixed colours inside a rainbow outline"></a>
+    <a class="shot" href="../../shots/how/kit-copperbars.png" data-caption="copperbars_test: bars turning in the top border, and the rainbow in the same frame."><img src="../../shots/how/kit-copperbars.png" width="704" height="576" loading="lazy" alt="Copper bars in the top border and two lines of rainbow text"></a>
+    <a class="shot" href="../../shots/how/kit-rollup.png" data-caption="rollup_test: text rolling up all 192 lines."><img src="../../shots/how/kit-rollup.png" width="704" height="576" loading="lazy" alt="Lines of coloured text down the whole height of the screen"></a>
+    <a class="shot" href="../../shots/how/kit-wipe.png" data-caption="wipe_test: a picture part way through being wiped in."><img src="../../shots/how/kit-wipe.png" width="704" height="576" loading="lazy" alt="Diagonal stripes appearing from the left behind a bright rainbow edge"></a>
+    <a class="shot" href="../../shots/how/kit-beam.png" data-caption="beam_test: stripes that start and end exactly between two lines, and how late this machine's beam is."><img src="../../shots/how/kit-beam.png" width="704" height="576" loading="lazy" alt="Coloured stripes in both side borders and the words THIS BEAM: +00 T LATE"></a>
+  </div>
+</section>
+
+<section id="download" class="wrap">
+  <div class="card download">
+    <div>
+      <p class="eyebrow">Download</p>
+      <h2>Take the codekit</h2>
+      <p>For the 128K. Ten commented <code>.asm</code> files for <a href="https://github.com/z00m128/sjasmplus">sjasmplus</a>, eight small programs that show them working, and a README with every routine's registers, memory and timing. MIT licence: use them in anything, free or sold, and keep the notice.</p>
+      <p class="meta"><code>prism-codekit.zip</code>, 32 KB, built 21 December 2026</p>
+      <div class="actions"><a class="btn" href="../../files/prism-codekit.zip" download>Download the codekit .zip <small>32 KB</small></a></div>
+    </div>
+    <ol class="steps">
+      <li><b>Unzip it</b> and run <code>make</code>, with sjasmplus on your path. Each test becomes a <code>.sna</code> in <code>build/</code>.</li>
+      <li><b>Open one</b> in an emulator set to a 128K or +2.</li>
+      <li><b>In your own program:</b> <code>INCLUDE</code> the files you need, call <code>im2_init</code> and <code>beam_find</code> once, then <code>beam_sync</code> after every <code>HALT</code>. The README has a frame laid out.</li>
+      <li><b>Not for the 48K, +2A or +3:</b> their timing is different, so the timed routines come out wrong there.</li>
+    </ol>
+  </div>
+</section>
+
+<nav class="wrap pager" aria-label="Other demos">
+  <span></span>
+  <a href="../demo/">PRISM, the demo &rarr;</a>
+</nav>
+</main>
+
+<footer class="wrap foot">
+  <img src="../../icon.png" width="24" height="24" alt="">
+  <div>
+    <p>PRISM is a demo by Lawsyal for the 128K ZX Spectrum, written in Z80 assembly with our own assembler and emulator. From the maker of <a href="https://mikeynma.github.io/">games for the ZX Spectrum Next</a>, <a href="https://mikeynma.github.io/borders-and-loaders/">Borders &amp; Loaders</a> and the <a href="https://mikeynma.github.io/spectrum-sound-lab/">Spectrum Sound Lab</a>.</p>
+    <p class="small">The demo, its pictures and its music are original; its letters are drawn from the Spectrum ROM's font. The codekit's routines are under the MIT licence. Text in Geist, under the SIL Open Font License.</p>
+  </div>
+</footer>
+<dialog class="lightbox" aria-label="Screenshot">
+  <figure><div class="lb-view"><img alt=""></div><figcaption></figcaption></figure>
+  <div class="lb-zoom" role="group" aria-label="Zoom">
+    <button type="button" class="lb-out" aria-label="Zoom out">&minus;</button>
+    <button type="button" class="lb-fit" aria-label="Fit it to the screen">Fit</button>
+    <button type="button" class="lb-in" aria-label="Zoom in">+</button>
+  </div>
+  <button class="lb-btn lb-prev" type="button" aria-label="Previous picture">&lsaquo;</button>
+  <button class="lb-btn lb-next" type="button" aria-label="Next picture">&rsaquo;</button>
+  <button class="lb-btn lb-close" type="button" autofocus aria-label="Close">&times;</button>
+</dialog>
+<script src="../../site.js"></script>
+</body>
+</html>

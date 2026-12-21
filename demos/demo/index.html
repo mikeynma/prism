@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRISM, the demo - PRISM</title>
+<meta name="description" content="Three minutes on a 128K Spectrum: a scroller with a colour on every pixel line, a plasma in colours the machine doesn't have, a solid prism under a rainbow, and credits that roll the full height of the screen. One tune, never interrupted.">
+<meta property="og:title" content="PRISM, the demo - PRISM">
+<meta property="og:description" content="Three minutes on a 128K Spectrum: a scroller with a colour on every pixel line, a plasma in colours the machine doesn't have, a solid prism under a rainbow, and credits that roll the full height of the screen. One tune, never interrupted.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mikeynma.github.io/prism/demos/demo/">
+<meta property="og:image" content="https://mikeynma.github.io/prism/shots/demo/scroller.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="704">
+<meta property="og:image:height" content="576">
+<meta property="og:image:alt" content="PRISM in rainbow letters above a framed window; big letters scroll through it in horizontal stripes of colour that carry on into the border, with a rippling reflection under them and copper bars in the top border">
+<link rel="canonical" href="https://mikeynma.github.io/prism/demos/demo/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mikeynma.github.io/prism/shots/demo/scroller.png">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../favicon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="preload" href="../../fonts/geist-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../site.css">
+</head>
+<body>
+<div class="tape" aria-hidden="true"></div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../" aria-label="PRISM, the front page"><img src="../../icon.png" width="32" height="32" alt=""><span>PRISM</span></a>
+    <nav aria-label="Sections"><a href="#how">How it works</a><a href="#screens">Screens</a><a href="#download">Download</a><a href="../../#demos">PRISM</a></nav>
+  </div>
+</header>
+
+<main>
+<section class="hero wrap">
+  <div class="hero-text">
+    <p class="badges"><span class="badge m128K">128K</span><span class="date">21 December 2026</span></p>
+    <h1 class="title">PRISM, the demo</h1>
+    <p class="lead">Three minutes on a 128K Spectrum: a scroller with a colour on every pixel line, a plasma in colours the machine doesn't have, a solid prism under a rainbow, and credits that roll the full height of the screen. One tune, never interrupted.</p>
+    <p>In August 1987, Star Tip 1 in <i>Your Sinclair</i> was a short listing called the Rainbow Processor: it gave every pixel line of a band across the screen its own colour. PRISM starts from there and asks how far a 128K can take it.</p><p><a href="../how/">How it's done, with the code &rarr;</a></p>
+    <div class="actions"><a class="btn" href="../../files/prism.tap" download>Download the .tap <small>27 KB</small></a></div>
+  </div>
+  <figure class="hero-shot">
+    <video src="../../videos/demo.mp4" poster="../../shots/demo/scroller.png" width="704" height="576" muted loop playsinline controls preload="metadata" aria-label="PRISM, the demo: The whole demo, 3 minutes 17 seconds, filmed in our own emulator. Press the speaker for the tune"></video>
+    <figcaption>The whole demo, 3 minutes 17 seconds, filmed in our own emulator. Press the speaker for the tune.</figcaption>
+  </figure>
+</section>
+
+<section id="how" class="wrap">
+  <p class="eyebrow">What it is</p>
+  <div class="tech">
+    <div class="tech-text">
+      <h2>The scroller</h2>
+      <p>Letters four characters tall run through a window 24 characters wide. Every pixel line has its own colour, and its own place: each one sways separately, a pixel at a time, while the letters stretch and shrink. There's a reflection rippling under it, the border takes each line's colour, and copper bars turn above. Halfway through, new colours and a new wave come in from the top.</p>
+      <h2>The plasma</h2>
+      <p>64 by 48 blocks, each its own colour, every one worked out again 50 times a second. The colours are mixed: each block shows two of the Spectrum's, a frame each, and the eye adds them up. Measured over half a minute, it uses 46 different mixtures.</p>
+      <h2>The solid</h2>
+      <p>A triangular prism, then a cube, turning in perspective with filled faces shaded by a light: 25 new pictures a second, while a rainbow flows over it at 50.</p>
+      <h2>The credits</h2>
+      <p>All 192 lines of the screen move up a pixel every frame, with stars either side and copper bars above and below. Then it goes round again.</p>
+      <h2>Watching it</h2>
+      <p>The plasma depends on seeing 50 frames a second. On a television or a monitor that shows them all, the colours blend with a faint shimmer. An emulator that skips frames, or a 60 Hz screen, shimmers more. ZX Spin can blend the frames for you: <b>Options, Display, Emulation, Reduce GigaScreen flicker</b>.</p>
+      <h2>Credits</h2>
+      <p>By Lawsyal. The tune is our own <a href="https://mikeynma.github.io/spectrum-sound-lab/">Six Voices</a>, arranged for the AY.</p>
+      <h2>How it was checked</h2>
+      <p>Every part is run in our own emulator and every frame compared, as the beam draws it, with a model worked out separately: every pixel, every colour, every line of the border, every note. Then the same again on twelve machines whose beams are up to 40 T-states early or late. It has been played from the tape in ZX Spin and Retro Virtual Machine. It hasn't yet been tried on a real 128K: if you have one, we'd love to know.</p>
+    </div>
+    <aside class="card numbers">
+      <h3>The numbers</h3>
+      <dl><dt>Machine</dt><dd>128K or +2</dd><dt>Length</dt><dd>3 min 9 s, then round again</dd><dt>Frame rate</dt><dd>50 a second; the solid 25</dd><dt>Colours</dt><dd>46 mixtures in the plasma</dd><dt>On tape</dt><dd>27K, everything packed</dd><dt>Music</dt><dd>three AY channels, 32 bars</dd></dl>
+    </aside>
+  </div>
+</section>
+
+<section id="screens" class="wrap">
+  <p class="eyebrow">Screens</p>
+  <h2>As our emulator draws it</h2>
+  <p class="sub">Full frames, border and all. Click a picture to see it bigger.</p>
+  <div class="gallery">
+    <a class="shot" href="../../shots/demo/scroller.png" data-caption="Part 1: a colour on every pixel line of the scroller, its reflection and the border, with copper bars above."><img src="../../shots/demo/scroller.png" width="704" height="576" loading="lazy" alt="PRISM in rainbow letters above a framed window; big letters scroll through it in horizontal stripes of colour that carry on into the border, with a rippling reflection under them and copper bars in the top border"></a>
+    <a class="shot" href="../../shots/demo/scroller-2.png" data-caption="The second look comes in line by line at 24 seconds: fire and ice, flowing the other way."><img src="../../shots/demo/scroller-2.png" width="704" height="576" loading="lazy" alt="The same window with its stripes in red, yellow and white above cyan and blue"></a>
+    <a class="shot" href="../../shots/demo/plasma.png" data-caption="Part 2: the plasma, as the eye mixes it. 64 by 48 blocks, all of them new every frame."><img src="../../shots/demo/plasma.png" width="704" height="576" loading="lazy" alt="A full-screen plasma of soft-edged swirls in oranges, pinks, blues and pale shades a Spectrum doesn't have"></a>
+    <a class="shot" href="../../shots/demo/plasma-2.png" data-caption="The plasma changing from one ring of colours to another, a row at a time."><img src="../../shots/demo/plasma-2.png" width="704" height="576" loading="lazy" alt="The plasma in another set of mixed colours"></a>
+    <a class="shot" href="../../shots/demo/solid.png" data-caption="Part 3: a filled, shaded prism, 25 new pictures a second under a rainbow that moves at 50."><img src="../../shots/demo/solid.png" width="704" height="576" loading="lazy" alt="A solid triangular prism, its faces shaded with dithered patterns, coloured by horizontal rainbow stripes"></a>
+    <a class="shot" href="../../shots/demo/cube.png" data-caption="And a cube."><img src="../../shots/demo/cube.png" width="704" height="576" loading="lazy" alt="A solid cube, its three visible faces in different shades, coloured by rainbow stripes"></a>
+    <a class="shot" href="../../shots/demo/credits.png" data-caption="The credits roll up all 192 lines, a pixel a frame, between stars and copper bars."><img src="../../shots/demo/credits.png" width="704" height="576" loading="lazy" alt="Credits in three sizes of letters, in bands of colour, with stars either side and copper bars in the top and bottom borders"></a>
+  </div>
+</section>
+
+<section id="download" class="wrap">
+  <div class="card download">
+    <div>
+      <p class="eyebrow">Download</p>
+      <h2>Load it yourself</h2>
+      <p>For the 128K. One tape, one load, about two minutes and forty seconds at normal speed. It loads through the ROM, so instant loading is fine.</p>
+      <p class="meta"><code>prism.tap</code>, 27 KB, built 21 December 2026</p>
+      <div class="actions"><a class="btn" href="../../files/prism.tap" download>Download the .tap <small>27 KB</small></a></div>
+    </div>
+    <ol class="steps">
+      <li><b>In an emulator</b> (ZX Spin, Retro Virtual Machine, Fuse and others): choose a 128K or +2, not a +2A or +3, open the <code>.tap</code> and pick <b>Tape Loader</b>.</li>
+      <li><b>On a real 128K or +2:</b> choose <b>Tape Loader</b> and play the tape. The screen stays black until it starts.</li>
+      <li><b>Then watch.</b> There's nothing to press. It goes round again when it's done.</li>
+    </ol>
+  </div>
+</section>
+
+<nav class="wrap pager" aria-label="Other demos">
+  <a href="../how/">&larr; How it's done, with the code</a>
+  <span></span>
+</nav>
+</main>
+
+<footer class="wrap foot">
+  <img src="../../icon.png" width="24" height="24" alt="">
+  <div>
+    <p>PRISM is a demo by Lawsyal for the 128K ZX Spectrum, written in Z80 assembly with our own assembler and emulator. From the maker of <a href="https://mikeynma.github.io/">games for the ZX Spectrum Next</a>, <a href="https://mikeynma.github.io/borders-and-loaders/">Borders &amp; Loaders</a> and the <a href="https://mikeynma.github.io/spectrum-sound-lab/">Spectrum Sound Lab</a>.</p>
+    <p class="small">The demo, its pictures and its music are original; its letters are drawn from the Spectrum ROM's font. The codekit's routines are under the MIT licence. Text in Geist, under the SIL Open Font License.</p>
+  </div>
+</footer>
+<dialog class="lightbox" aria-label="Screenshot">
+  <figure><div class="lb-view"><img alt=""></div><figcaption></figcaption></figure>
+  <div class="lb-zoom" role="group" aria-label="Zoom">
+    <button type="button" class="lb-out" aria-label="Zoom out">&minus;</button>
+    <button type="button" class="lb-fit" aria-label="Fit it to the screen">Fit</button>
+    <button type="button" class="lb-in" aria-label="Zoom in">+</button>
+  </div>
+  <button class="lb-btn lb-prev" type="button" aria-label="Previous picture">&lsaquo;</button>
+  <button class="lb-btn lb-next" type="button" aria-label="Next picture">&rsaquo;</button>
+  <button class="lb-btn lb-close" type="button" autofocus aria-label="Close">&times;</button>
+</dialog>
+<script src="../../site.js"></script>
+</body>
+</html>
