@@ -31,16 +31,16 @@
     IFNDEF CB_USED
     DEFINE CB_USED 0
     ENDIF
-    ASSERT CB_TOP + CB_LINES <= 63
+    ASSERT (CB_TOP) + (CB_LINES) <= 63
 
-CB_START    EQU CB_TOP * BEAM_LINE - 60 ; the first OUT: in the blank before its line
-CB_T        EQU CB_START + CB_LINES * BEAM_LINE + 21 - BEAM_T0 - CB_USED
+CB_START    EQU (CB_TOP) * BEAM_LINE - 60 ; the first OUT: in the blank before its line
+CB_T        EQU CB_START + (CB_LINES) * BEAM_LINE + 21 - BEAM_T0 - (CB_USED)
                                 ; from CALL cb_show to the instruction after it: RB_USED, say
 
 ; The bars, from cb_table. Call it straight after beam_sync (or after CB_USED T of your own).
 ; Takes exactly CB_T T. Clobbers AF, BC, HL.
 cb_show:
-    WAIT_T CB_START - BEAM_T0 - CB_USED - 17 - 17 - 13
+    WAIT_T CB_START - BEAM_T0 - (CB_USED) - 17 - 17 - 13
     ld hl, cb_table
     ld b, CB_LINES
 .line:

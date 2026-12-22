@@ -33,16 +33,16 @@
     IFNDEF RB_USED
     DEFINE RB_USED 0
     ENDIF
-    ASSERT RB_TOP + RB_LINES <= 192
+    ASSERT (RB_TOP) + (RB_LINES) <= 192
 
-RB_START    EQU BEAM_PIXEL + RB_TOP * BEAM_LINE - 161   ; the first line's code starts here
+RB_START    EQU BEAM_PIXEL + (RB_TOP) * BEAM_LINE - 161   ; the first line's code starts here
 RB_STRIDE   EQU 30              ; bytes a line
 
 ; The band. Call it straight after beam_sync (or after RB_USED T of your own). It comes back
 ; as the line under the band begins, the border black. Clobbers AF, BC, HL.
 rb_show:
     ld (rb_sp + 1), sp
-    WAIT_T RB_START - BEAM_T0 - 17 - 20 - 10 - RB_USED  ; 17 the CALL, 20 and 10 the LDs either side
+    WAIT_T RB_START - BEAM_T0 - 17 - 20 - 10 - (RB_USED)  ; 17 the CALL, 20 and 10 the LDs either side
     ld bc, $00FE
 rb_race:
     DUP RB_LINES, line
@@ -58,7 +58,7 @@ rb_race:
     EDUP
     DELAY 29                    ; 228 T in all, held up and all
     EDUP
-    ASSERT $ - rb_race == RB_LINES * RB_STRIDE
+    ASSERT $ - rb_race == (RB_LINES) * RB_STRIDE
     DELAY 89                    ; to the next blank
     xor a
     out ($FE), a
