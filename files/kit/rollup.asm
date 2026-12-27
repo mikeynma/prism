@@ -1,6 +1,6 @@
 ; rollup.asm: text rolling up the whole height of the screen, a pixel a frame, 24 columns wide.
 ; PRISM codekit, https://mikeynma.github.io/prism/
-; Copyright (c) 2026 Lawsyal. MIT licence (see LICENSE): use it, change it, share it, keep
+; Copyright (c) 2026 mikeynma. MIT licence (see LICENSE): use it, change it, share it, keep
 ; this notice.
 ;
 ; From: games/prism/end.asm, games/prism/end.js

@@ -1,6 +1,6 @@
 ; wipe.asm: the screen wiped out, or in, by a rainbow on the diagonal.
 ; PRISM codekit, https://mikeynma.github.io/prism/
-; Copyright (c) 2026 Lawsyal. MIT licence (see LICENSE): use it, change it, share it, keep
+; Copyright (c) 2026 mikeynma. MIT licence (see LICENSE): use it, change it, share it, keep
 ; this notice.
 ;
 ; From: games/prism/kernel.asm wipeStep kReveal

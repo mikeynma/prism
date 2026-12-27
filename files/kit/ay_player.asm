@@ -1,6 +1,6 @@
 ; ay_player.asm: a tune on the AY, a frame at a time, under 1,400 T.
 ; PRISM codekit, https://mikeynma.github.io/prism/
-; Copyright (c) 2026 Lawsyal. MIT licence (see LICENSE): use it, change it, share it, keep
+; Copyright (c) 2026 mikeynma. MIT licence (see LICENSE): use it, change it, share it, keep
 ; this notice.
 ;
 ; From: games/prism/kernel.asm kMusic

@@ -1,6 +1,6 @@
 ; rainbow.asm: a colour on every pixel line, 24 columns wide, border and all.
 ; PRISM codekit, https://mikeynma.github.io/prism/
-; Copyright (c) 2026 Lawsyal. MIT licence (see LICENSE): use it, change it, share it, keep
+; Copyright (c) 2026 mikeynma. MIT licence (see LICENSE): use it, change it, share it, keep
 ; this notice.
 ;
 ; From: games/prism/prism_race.asm

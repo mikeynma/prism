@@ -1,6 +1,6 @@
 ; woven.asm: a 64 x 48 canvas in mixed colours, with the flicker woven away.
 ; PRISM codekit, https://mikeynma.github.io/prism/
-; Copyright (c) 2026 Lawsyal. MIT licence (see LICENSE): use it, change it, share it, keep
+; Copyright (c) 2026 mikeynma. MIT licence (see LICENSE): use it, change it, share it, keep
 ; this notice.
 ;
 ; From: games/prism/plasma.js, games/prism/plasma.asm

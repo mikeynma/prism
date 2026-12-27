@@ -1,6 +1,6 @@
 ; plasma.asm: a full-screen plasma, 64 x 48 blocks in mixed colours, new every frame.
 ; PRISM codekit, https://mikeynma.github.io/prism/
-; Copyright (c) 2026 Lawsyal. MIT licence (see LICENSE): use it, change it, share it, keep
+; Copyright (c) 2026 mikeynma. MIT licence (see LICENSE): use it, change it, share it, keep
 ; this notice.
 ;
 ; From: games/prism/plasma.asm, games/prism/plasma.js
